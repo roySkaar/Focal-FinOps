@@ -14,7 +14,7 @@ import { useDuckDB } from './engine/hooks/useDuckDB';
 import { useQueryRunner } from './engine/hooks/useQueryRunner';
 import type { QueryTemplate } from './engine/queries';
 
-type View = 'dashboard' | 'details' | 'queries' | 'results';
+type View = 'dashboard' | 'details' | 'queries';
 
 export default function Home() {
   const [engineStatus, setEngineStatus] = useState("Initializing Engine...");
@@ -42,13 +42,6 @@ export default function Home() {
   // Keep on dashboard after file load to show the data
   // User can manually navigate to queries if needed
 
-  // Auto-navigate to results after query execution
-  useEffect(() => {
-    if (result) {
-      setCurrentView('results');
-    }
-  }, [result]);
-
   const handleQuerySelect = async (query: QueryTemplate) => {
     setSelectedQuery(query);
     await runQuery(query);
@@ -57,7 +50,6 @@ export default function Home() {
   const handleCloseResults = () => {
     clearResults();
     setSelectedQuery(null);
-    setCurrentView('queries');
   };
 
   const handleNavigate = (view: View) => {
@@ -71,7 +63,6 @@ export default function Home() {
         tableInfo={tableInfo}
         onNavigate={handleNavigate}
         currentView={currentView}
-        hasResults={!!result}
         onFileSelect={loadFile}
         isLoading={isLoading}
       />
@@ -97,17 +88,30 @@ export default function Home() {
           )}
 
           {/* Queries View */}
-          {currentView === 'queries' && tableInfo && (
+          {currentView === 'queries' && (
             <div className="space-y-6">
+              {!tableInfo && (
+                <Card className="bg-amber-500/10 border border-amber-500/50">
+                  <div className="flex items-center gap-3">
+                    <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></div>
+                    <div>
+                      <Text className="text-amber-400 font-semibold">Demo Mode - Queries require uploaded data</Text>
+                      <Text className="text-gray-400 text-sm">Upload your FOCUS file to execute queries</Text>
+                    </div>
+                  </div>
+                </Card>
+              )}
 
-              <TablePreview
-                rowCount={tableInfo.rowCount}
-                columnCount={tableInfo.columnCount}
-                columns={tableInfo.columns}
-                preview={tableInfo.preview}
-              />
+              {tableInfo && (
+                <TablePreview
+                  rowCount={tableInfo.rowCount}
+                  columnCount={tableInfo.columnCount}
+                  columns={tableInfo.columns}
+                  preview={tableInfo.preview}
+                />
+              )}
 
-              <QueryLibrary onSelectQuery={handleQuerySelect} isRunning={isRunning} />
+              <QueryLibrary onSelectQuery={handleQuerySelect} isRunning={isRunning} hasData={!!tableInfo} />
 
               {queryError && (
                 <Card className="bg-red-500/10 border border-red-500">
@@ -117,13 +121,22 @@ export default function Home() {
             </div>
           )}
 
-          {/* Results View */}
-          {currentView === 'results' && result && selectedQuery && (
-            <QueryResults
-              query={selectedQuery}
-              result={result}
-              onClose={handleCloseResults}
-            />
+          {/* Query Results Side Panel */}
+          {result && selectedQuery && (
+            <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-end" onClick={handleCloseResults}>
+              <div 
+                className="w-full max-w-4xl h-full bg-[#0B1120] shadow-2xl overflow-auto animate-slideIn"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="p-8">
+                  <QueryResults
+                    query={selectedQuery}
+                    result={result}
+                    onClose={handleCloseResults}
+                  />
+                </div>
+              </div>
+            </div>
           )}
         </div>
       </main>

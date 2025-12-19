@@ -18,14 +18,13 @@ interface SidebarProps {
     columns?: { name: string; type: string }[];
     preview?: any[];
   } | null;
-  onNavigate: (view: 'dashboard' | 'details' | 'queries' | 'results') => void;
-  currentView: 'dashboard' | 'details' | 'queries' | 'results';
-  hasResults: boolean;
+  onNavigate: (view: 'dashboard' | 'details' | 'queries') => void;
+  currentView: 'dashboard' | 'details' | 'queries';
   onFileSelect: (file: File) => void;
   isLoading?: boolean;
 }
 
-export default function Sidebar({ tableInfo, onNavigate, currentView, hasResults, onFileSelect, isLoading }: SidebarProps) {
+export default function Sidebar({ tableInfo, onNavigate, currentView, onFileSelect, isLoading }: SidebarProps) {
   const handleDrop = useCallback(
     (e: React.DragEvent<HTMLDivElement>) => {
       e.preventDefault();
@@ -73,19 +72,13 @@ export default function Sidebar({ tableInfo, onNavigate, currentView, hasResults
       id: 'details' as const,
       label: 'Details',
       icon: DocumentTextIcon,
-      disabled: !tableInfo,
+      disabled: false,
     },
     {
       id: 'queries' as const,
       label: 'Queries',
       icon: DocumentChartBarIcon,
-      disabled: !tableInfo,
-    },
-    {
-      id: 'results' as const,
-      label: 'Results',
-      icon: ArrowUpTrayIcon,
-      disabled: !hasResults,
+      disabled: false,
     },
   ];
 

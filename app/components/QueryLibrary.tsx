@@ -8,9 +8,10 @@ import { QUERY_LIBRARY, QUERY_CATEGORIES, type QueryTemplate, type QueryCategory
 interface QueryLibraryProps {
   onSelectQuery: (query: QueryTemplate) => void;
   isRunning?: boolean;
+  hasData?: boolean;
 }
 
-export default function QueryLibrary({ onSelectQuery, isRunning }: QueryLibraryProps) {
+export default function QueryLibrary({ onSelectQuery, isRunning, hasData = false }: QueryLibraryProps) {
   const [selectedCategory, setSelectedCategory] = useState<QueryCategory | 'All'>('All');
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -21,6 +22,14 @@ export default function QueryLibrary({ onSelectQuery, isRunning }: QueryLibraryP
       query.description.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesCategory && matchesSearch;
   });
+
+  // Group queries by category for "All" view
+  const groupedQueries = selectedCategory === 'All' 
+    ? QUERY_CATEGORIES.map(category => ({
+        category,
+        queries: filteredQueries.filter(q => q.category === category)
+      })).filter(group => group.queries.length > 0)
+    : null;
 
   return (
     <div className="space-y-6">
@@ -67,18 +76,84 @@ export default function QueryLibrary({ onSelectQuery, isRunning }: QueryLibraryP
         </div>
 
         {/* Query List */}
-        <div className="space-y-3">
-          {filteredQueries.length === 0 ? (
-            <Text className="text-center text-gray-400 py-8">
-              No queries found. Try a different search or category.
-            </Text>
-          ) : (
-            filteredQueries.map((query) => (
+        {filteredQueries.length === 0 ? (
+          <Text className="text-center text-gray-400 py-8">
+            No queries found. Try a different search or category.
+          </Text>
+        ) : groupedQueries ? (
+          // Grouped view for "All" category
+          <div className="space-y-8">
+            {groupedQueries.map((group) => (
+              <div key={group.category} className="space-y-3">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="h-px flex-1 bg-gradient-to-r from-transparent via-gray-700 to-transparent"></div>
+                  <div className="flex items-center gap-2">
+                    <Badge color="indigo" size="lg">
+                      {group.category}
+                    </Badge>
+                    <Text className="text-gray-500 text-sm">
+                      {group.queries.length} {group.queries.length === 1 ? 'query' : 'queries'}
+                    </Text>
+                  </div>
+                  <div className="h-px flex-1 bg-gradient-to-r from-transparent via-gray-700 to-transparent"></div>
+                </div>
+                {group.queries.map((query) => (
+                  <Card
+                    key={query.id}
+                    className={`transition-colors ${
+                      hasData && !isRunning 
+                        ? 'cursor-pointer hover:bg-gray-800' 
+                        : 'cursor-not-allowed opacity-60'
+                    }`}
+                    decoration="left"
+                    decorationColor={query.isPro ? "amber" : "blue"}
+                    onClick={() => hasData && !isRunning && onSelectQuery(query)}
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <Text className="font-semibold text-white">{query.name}</Text>
+                          <Badge color="gray" size="xs">
+                            v{query.focusVersion}
+                          </Badge>
+                          {query.isPro && (
+                            <Badge color="amber" size="xs" icon={LockClosedIcon}>
+                              Pro
+                            </Badge>
+                          )}
+                        </div>
+                        <Text className="text-gray-400 text-sm mb-2">
+                          {query.description}
+                        </Text>
+                        {query.isPro && (
+                          <Text className="text-xs text-amber-400">
+                            Requires multi-month data
+                          </Text>
+                        )}
+                      </div>
+                      <div className="ml-4 p-2 text-blue-400">
+                        <PlayIcon className="w-5 h-5" />
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : (
+          // Ungrouped view for specific categories
+          <div className="space-y-3">
+            {filteredQueries.map((query) => (
               <Card
                 key={query.id}
-                className="cursor-pointer hover:bg-gray-800 transition-colors"
+                className={`transition-colors ${
+                  hasData && !isRunning 
+                    ? 'cursor-pointer hover:bg-gray-800' 
+                    : 'cursor-not-allowed opacity-60'
+                }`}
                 decoration="left"
                 decorationColor={query.isPro ? "amber" : "blue"}
+                onClick={() => hasData && !isRunning && onSelectQuery(query)}
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
@@ -107,19 +182,14 @@ export default function QueryLibrary({ onSelectQuery, isRunning }: QueryLibraryP
                       )}
                     </div>
                   </div>
-                  <button
-                    onClick={() => onSelectQuery(query)}
-                    disabled={isRunning}
-                    className="ml-4 p-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed transition-colors"
-                    title="Run Query"
-                  >
+                  <div className="ml-4 p-2 text-blue-400">
                     <PlayIcon className="w-5 h-5" />
-                  </button>
+                  </div>
                 </div>
               </Card>
-            ))
-          )}
-        </div>
+            ))}
+          </div>
+        )}
       </Card>
     </div>
   );

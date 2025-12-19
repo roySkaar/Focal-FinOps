@@ -19,6 +19,9 @@ interface DashboardProps {
 export default function Dashboard({ tableInfo, isLoading }: DashboardProps) {
   const { formatCurrency } = useCurrency();
 
+  // Use mock data for exploration mode when no data is loaded
+  const isUsingMockData = !tableInfo;
+
   // Mock data for demonstration - will be replaced with real data later
   const mockChartData = useMemo(() => [
     { month: 'Jan', spend: 12000, budget: 15000 },
@@ -44,24 +47,6 @@ export default function Dashboard({ tableInfo, isLoading }: DashboardProps) {
     { region: 'Asia Pacific', cost: 12000 },
   ], []);
 
-  if (!tableInfo && !isLoading) {
-    return (
-      <div className="h-full flex items-center justify-center">
-        <div className="text-center space-y-4 max-w-md">
-          <div className="w-16 h-16 rounded-full bg-gray-800 flex items-center justify-center mx-auto mb-4">
-            <svg className="w-8 h-8 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
-          </div>
-          <Title className="text-white text-xl">No Data Loaded</Title>
-          <Text className="text-gray-400">
-            Upload your FOCUS file using the sidebar to view your cloud cost analytics
-          </Text>
-        </div>
-      </div>
-    );
-  }
-
   if (isLoading) {
     return (
       <div className="h-full flex items-center justify-center">
@@ -75,6 +60,21 @@ export default function Dashboard({ tableInfo, isLoading }: DashboardProps) {
 
   return (
     <div className="space-y-6">
+      {/* Demo Mode Banner */}
+      {isUsingMockData && (
+        <Card className="bg-amber-500/10 border border-amber-500/50">
+          <Flex>
+            <div className="flex items-center gap-3">
+              <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></div>
+              <div>
+                <Text className="text-amber-400 font-semibold">Demo Mode</Text>
+                <Text className="text-gray-400 text-sm">Upload your FOCUS file to view real data</Text>
+              </div>
+            </div>
+          </Flex>
+        </Card>
+      )}
+
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
@@ -87,7 +87,7 @@ export default function Dashboard({ tableInfo, isLoading }: DashboardProps) {
       </div>
 
       {/* File Details */}
-      <FileDetails tableInfo={tableInfo} />
+      {tableInfo && <FileDetails tableInfo={tableInfo} />}
 
       {/* Key Metrics */}
       <Grid numItemsSm={2} numItemsLg={4} className="gap-6">

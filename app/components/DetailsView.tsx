@@ -29,22 +29,122 @@ export default function DetailsView({ tableInfo }: DetailsViewProps) {
   const [filteredData, setFilteredData] = useState<any[]>([]);
   const rowsPerPage = 20;
   
+  // Mock data for demo mode
+  const mockColumns = [
+    { name: 'BillingAccountId', type: 'VARCHAR' },
+    { name: 'BillingAccountName', type: 'VARCHAR' },
+    { name: 'BillingPeriodStart', type: 'DATE' },
+    { name: 'BillingPeriodEnd', type: 'DATE' },
+    { name: 'ChargeCategory', type: 'VARCHAR' },
+    { name: 'ChargeClass', type: 'VARCHAR' },
+    { name: 'ChargeDescription', type: 'VARCHAR' },
+    { name: 'ChargeFrequency', type: 'VARCHAR' },
+    { name: 'ChargePeriodStart', type: 'TIMESTAMP' },
+    { name: 'ChargePeriodEnd', type: 'TIMESTAMP' },
+    { name: 'CommitmentDiscountCategory', type: 'VARCHAR' },
+    { name: 'CommitmentDiscountId', type: 'VARCHAR' },
+    { name: 'CommitmentDiscountName', type: 'VARCHAR' },
+    { name: 'CommitmentDiscountStatus', type: 'VARCHAR' },
+    { name: 'CommitmentDiscountType', type: 'VARCHAR' },
+    { name: 'ConsumedQuantity', type: 'DECIMAL' },
+    { name: 'ConsumedUnit', type: 'VARCHAR' },
+    { name: 'ContractedCost', type: 'DECIMAL' },
+    { name: 'ContractedUnitPrice', type: 'DECIMAL' },
+    { name: 'EffectiveCost', type: 'DECIMAL' },
+    { name: 'InvoiceIssuerName', type: 'VARCHAR' },
+    { name: 'ListCost', type: 'DECIMAL' },
+    { name: 'ListUnitPrice', type: 'DECIMAL' },
+    { name: 'PricingCategory', type: 'VARCHAR' },
+    { name: 'PricingQuantity', type: 'DECIMAL' },
+    { name: 'PricingUnit', type: 'VARCHAR' },
+    { name: 'ProviderName', type: 'VARCHAR' },
+    { name: 'PublisherName', type: 'VARCHAR' },
+    { name: 'Region', type: 'VARCHAR' },
+    { name: 'ResourceId', type: 'VARCHAR' },
+    { name: 'ResourceName', type: 'VARCHAR' },
+    { name: 'ResourceType', type: 'VARCHAR' },
+    { name: 'ServiceCategory', type: 'VARCHAR' },
+    { name: 'ServiceName', type: 'VARCHAR' },
+    { name: 'SkuId', type: 'VARCHAR' },
+    { name: 'SkuPriceId', type: 'VARCHAR' },
+    { name: 'SubAccountId', type: 'VARCHAR' },
+    { name: 'SubAccountName', type: 'VARCHAR' },
+    { name: 'Tags', type: 'JSON' },
+  ];
+
+  const services = ['Azure Virtual Machines', 'Azure Storage', 'Azure SQL Database', 'Azure App Service', 'Azure Functions'];
+  const regions = ['eastus', 'westus', 'northeurope', 'westeurope', 'japaneast'];
+  const chargeTypes = ['Usage', 'Purchase', 'Tax', 'Refund'];
+  
+  const mockData = Array.from({ length: 150 }, (_, i) => ({
+    BillingAccountId: '12345678',
+    BillingAccountName: 'Production Account',
+    BillingPeriodStart: '2024-12-01',
+    BillingPeriodEnd: '2024-12-31',
+    ChargeCategory: 'Usage',
+    ChargeClass: 'Regular',
+    ChargeDescription: 'Virtual Machine usage',
+    ChargeFrequency: 'Usage-Based',
+    ChargePeriodStart: `2024-12-${String(Math.floor(i / 5) + 1).padStart(2, '0')}T00:00:00Z`,
+    ChargePeriodEnd: `2024-12-${String(Math.floor(i / 5) + 1).padStart(2, '0')}T23:59:59Z`,
+    CommitmentDiscountCategory: i % 3 === 0 ? 'Commitment-Based' : null,
+    CommitmentDiscountId: i % 3 === 0 ? `cd-${i}` : null,
+    CommitmentDiscountName: i % 3 === 0 ? 'Reserved Instance' : null,
+    CommitmentDiscountStatus: i % 3 === 0 ? 'Active' : null,
+    CommitmentDiscountType: i % 3 === 0 ? 'Reserved' : null,
+    ConsumedQuantity: (Math.random() * 100).toFixed(2),
+    ConsumedUnit: 'Hours',
+    ContractedCost: (Math.random() * 1000).toFixed(2),
+    ContractedUnitPrice: (Math.random() * 10).toFixed(4),
+    EffectiveCost: (Math.random() * 1000).toFixed(2),
+    InvoiceIssuerName: 'Microsoft Azure',
+    ListCost: (Math.random() * 1200).toFixed(2),
+    ListUnitPrice: (Math.random() * 12).toFixed(4),
+    PricingCategory: 'On-Demand',
+    PricingQuantity: (Math.random() * 100).toFixed(2),
+    PricingUnit: 'Hours',
+    ProviderName: 'Microsoft',
+    PublisherName: 'Microsoft',
+    Region: regions[i % regions.length],
+    ResourceId: `/subscriptions/sub-${i}/resourceGroups/rg-${i}/providers/Microsoft.Compute/virtualMachines/vm-${i}`,
+    ResourceName: `vm-prod-${i}`,
+    ResourceType: 'Microsoft.Compute/virtualMachines',
+    ServiceCategory: 'Compute',
+    ServiceName: services[i % services.length],
+    SkuId: `sku-${i}`,
+    SkuPriceId: `price-${i}`,
+    SubAccountId: `sub-${Math.floor(i / 30)}`,
+    SubAccountName: `Subscription ${Math.floor(i / 30) + 1}`,
+    Tags: JSON.stringify({ Environment: i % 2 === 0 ? 'Production' : 'Development', Team: `Team-${i % 3}` }),
+  }));
+
+  const mockTableInfo = {
+    rowCount: 150,
+    columnCount: mockColumns.length,
+    columns: mockColumns,
+    preview: mockData,
+  };
+
+  // Use mock data if no real data is loaded
+  const activeTableInfo = tableInfo || mockTableInfo;
+  const isUsingMockData = !tableInfo;
+  
   // Initialize selected columns with default set
-  const columns = tableInfo?.columns || [];
+  const columns = activeTableInfo?.columns || [];
   
   if (selectedColumns.length === 0 && columns.length > 0) {
     const defaultColumns = [
-      'UsageDate',
+      'ChargePeriodStart',
       'ServiceName', 
       'ResourceName',
-      'ChargeType',
-      'CostInBillingCurrency',
+      'ChargeCategory',
+      'EffectiveCost',
       'ConsumedQuantity',
-      'PublisherName',
+      'Region',
     ];
     
     const initialCols = columns
-      .filter(col => defaultColumns.some(dc => col.name.includes(dc)))
+      .filter(col => defaultColumns.includes(col.name))
       .map(col => col.name);
     
     if (initialCols.length > 0) {
@@ -55,25 +155,7 @@ export default function DetailsView({ tableInfo }: DetailsViewProps) {
     }
   }
 
-  if (!tableInfo) {
-    return (
-      <div className="h-full flex items-center justify-center">
-        <div className="text-center space-y-4 max-w-md">
-          <div className="w-16 h-16 rounded-full bg-gray-800 flex items-center justify-center mx-auto mb-4">
-            <svg className="w-8 h-8 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-          </div>
-          <Title className="text-white text-xl">No Data Loaded</Title>
-          <Text className="text-gray-400">
-            Upload your FOCUS file to view detailed cost line items
-          </Text>
-        </div>
-      </div>
-    );
-  }
-
-  const data = tableInfo.preview || [];
+  const data = activeTableInfo.preview || [];
   const displayData = filteredData.length > 0 ? filteredData : data;
   
   const visibleColumns = columns.filter(col => selectedColumns.includes(col.name));
@@ -140,6 +222,19 @@ export default function DetailsView({ tableInfo }: DetailsViewProps) {
 
   return (
     <div className="space-y-6">
+      {/* Demo Mode Banner */}
+      {isUsingMockData && (
+        <Card className="bg-amber-500/10 border border-amber-500/50">
+          <div className="flex items-center gap-3">
+            <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></div>
+            <div>
+              <Text className="text-amber-400 font-semibold">Demo Mode</Text>
+              <Text className="text-gray-400 text-sm">Upload your FOCUS file to view real data</Text>
+            </div>
+          </div>
+        </Card>
+      )}
+
       {/* Header with Filters and Column Selector */}
       <div className="flex items-start justify-between">
         <div>

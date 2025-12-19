@@ -10,6 +10,7 @@ export interface QueryTemplate {
   focusVersion: string;
   usedInDemo: boolean; // Track which queries we've used
   isPro?: boolean; // Requires Pro features (multi-month data, advanced analytics)
+  visualizationType?: 'bar' | 'line' | 'area' | 'donut' | 'table'; // Tremor chart type
 }
 
 export const QUERY_CATEGORIES = [
@@ -33,6 +34,7 @@ export const QUERY_LIBRARY: QueryTemplate[] = [
     focusVersion: '1.0',
     usedInDemo: false,
     isPro: false,
+    visualizationType: 'table',
     sql: `SELECT 
   CAST(BillingPeriodStart AS DATE) as Day,
   BillingCurrency,
@@ -52,6 +54,7 @@ ORDER BY Day DESC`,
     focusVersion: '1.0',
     usedInDemo: false,
     isPro: false,
+    visualizationType: 'donut',
     sql: `SELECT 
   ServiceName,
   ServiceCategory,
@@ -73,6 +76,7 @@ LIMIT 25`,
     focusVersion: '1.0',
     usedInDemo: false,
     isPro: false,
+    visualizationType: 'table',
     sql: `SELECT 
   RegionName,
   RegionId,
@@ -94,6 +98,7 @@ ORDER BY TotalBilledCost DESC`,
     focusVersion: '1.0',
     usedInDemo: false,
     isPro: false,
+    visualizationType: 'table',
     sql: `SELECT 
   ResourceId,
   ResourceName,
@@ -111,23 +116,25 @@ LIMIT 50`,
   },
   {
     id: 'service-category-breakdown',
-    name: 'Service Category & Subcategory',
-    description: 'Cost breakdown by service category and subcategory',
+    name: 'Service Category Breakdown',
+    description: 'Cost breakdown by service category and service name',
     category: 'Reporting & Analytics',
     focusVersion: '1.1',
     usedInDemo: false,
     isPro: false,
+    visualizationType: 'table',
     sql: `SELECT 
   ServiceCategory,
-  ServiceSubcategory,
+  ServiceName,
   BillingCurrency,
   ROUND(SUM(BilledCost), 2) as TotalBilledCost,
-  COUNT(DISTINCT ServiceName) as ServiceCount
+  COUNT(*) as LineItemCount
 FROM focus_data
 WHERE ChargeCategory = 'Usage'
   AND ServiceCategory IS NOT NULL
-GROUP BY ServiceCategory, ServiceSubcategory, BillingCurrency
-ORDER BY TotalBilledCost DESC`,
+GROUP BY ServiceCategory, ServiceName, BillingCurrency
+ORDER BY TotalBilledCost DESC
+LIMIT 50`,
   },
 
   // ANOMALY MANAGEMENT
@@ -139,6 +146,7 @@ ORDER BY TotalBilledCost DESC`,
     focusVersion: '1.0',
     usedInDemo: true,
     isPro: true,
+    visualizationType: 'table',
     sql: `SELECT 
   CAST(BillingPeriodStart AS DATE) as Day,
   SubAccountId,
@@ -163,6 +171,7 @@ LIMIT 100`,
     focusVersion: '1.0',
     usedInDemo: false,
     isPro: false,
+    visualizationType: 'table',
     sql: `SELECT 
   ServiceName,
   RegionName,
@@ -187,6 +196,7 @@ LIMIT 100`,
     focusVersion: '1.0',
     usedInDemo: false,
     isPro: false,
+    visualizationType: 'table',
     sql: `SELECT 
   ServiceName,
   CASE 
@@ -210,6 +220,7 @@ ORDER BY TotalCost DESC`,
     focusVersion: '1.0',
     usedInDemo: false,
     isPro: false,
+    visualizationType: 'table',
     sql: `SELECT 
   CommitmentDiscountId,
   CommitmentDiscountType,
@@ -233,6 +244,7 @@ ORDER BY TotalCost DESC`,
     focusVersion: '1.0',
     usedInDemo: false,
     isPro: false,
+    visualizationType: 'table',
     sql: `SELECT 
   Tags,
   ServiceName,
@@ -253,6 +265,7 @@ LIMIT 50`,
     focusVersion: '1.0',
     usedInDemo: false,
     isPro: false,
+    visualizationType: 'table',
     sql: `SELECT 
   SubAccountId,
   SubAccountName,
@@ -276,6 +289,7 @@ ORDER BY TotalBilledCost DESC`,
     focusVersion: '1.0',
     usedInDemo: false,
     isPro: true,
+    visualizationType: 'table',
     sql: `SELECT 
   DATE_TRUNC('month', BillingPeriodStart) as Month,
   BillingCurrency,
@@ -296,6 +310,7 @@ ORDER BY Month DESC`,
     focusVersion: '1.0',
     usedInDemo: false,
     isPro: true,
+    visualizationType: 'table',
     sql: `SELECT 
   DATE_TRUNC('month', BillingPeriodStart) as Month,
   ServiceName,
@@ -317,6 +332,7 @@ LIMIT 100`,
     focusVersion: '1.0',
     usedInDemo: false,
     isPro: true,
+    visualizationType: 'table',
     sql: `SELECT 
   CAST(BillingPeriodStart AS DATE) as Day,
   ServiceName,

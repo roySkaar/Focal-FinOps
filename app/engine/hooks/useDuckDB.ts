@@ -39,12 +39,46 @@ export function useDuckDB() {
         true
       );
 
-      // Create table based on file type
+      // Create table based on file type with proper type casting
       const tableName = 'focus_data';
       if (fileType === 'parquet') {
         await conn.query(`CREATE OR REPLACE TABLE ${tableName} AS SELECT * FROM read_parquet('${fileName}')`);
       } else {
-        await conn.query(`CREATE OR REPLACE TABLE ${tableName} AS SELECT * FROM read_csv_auto('${fileName}')`);
+        // First, read the CSV to inspect columns
+        const tempResult = await conn.query(`SELECT * FROM read_csv_auto('${fileName}', header=true, auto_detect=true) LIMIT 0`);
+        const tempColumns = tempResult.schema.fields.map((f: any) => f.name);
+        
+        // Define FOCUS numeric columns that should be DOUBLE
+        const numericColumns = [
+          'BilledCost', 'EffectiveCost', 'UnblendedCost', 'ListCost', 
+          'ListUnitPrice', 'ContractedCost', 'ContractedUnitPrice',
+          'PricingQuantity', 'UsageQuantity'
+        ];
+        
+        // Build SELECT statement with type casts
+        const selectColumns = tempColumns.map((col: string) => {
+          const colLower = col.toLowerCase();
+          // Cast known numeric columns AND any column with cost/price/quantity/usage/amount in name
+          if (numericColumns.includes(col) || 
+              colLower.includes('cost') || 
+              colLower.includes('price') || 
+              colLower.includes('quantity') || 
+              colLower.includes('usage') ||
+              colLower.includes('amount') ||
+              colLower.includes('savings')) {
+            return `TRY_CAST("${col}" AS DOUBLE) as "${col}"`;
+          }
+          return `"${col}"`;
+        }).join(',\n            ');
+        
+        console.log(`📊 Loading CSV with ${tempColumns.length} columns, casting numeric columns...`);
+        
+        await conn.query(`
+          CREATE OR REPLACE TABLE ${tableName} AS 
+          SELECT 
+            ${selectColumns}
+          FROM read_csv_auto('${fileName}', header=true, auto_detect=true)
+        `);
       }
 
       // Get table info
