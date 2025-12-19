@@ -6,9 +6,57 @@
   --foreground-rgb: 0, 0, 0;
   --background-start-rgb: 214, 219, 220;
   --background-end-rgb: 255, 255, 255;
+  
+  /* Tremor Chart Colors */
+  --tremor-brand: #3b82f6;
+  --tremor-brand-emphasis: #1d4ed8;
+  --tremor-brand-inverted: #ffffff;
+  --tremor-background: #ffffff;
+  --tremor-background-muted: #f9fafb;
+  --tremor-background-subtle: #f3f4f6;
+  --tremor-border: #e5e7eb;
+  --tremor-ring: #e5e7eb;
+  --tremor-content: #374151;
+  --tremor-content-emphasis: #111827;
+  --tremor-content-subtle: #6b7280;
+  --tremor-content-inverted: #ffffff;
+}
+
+.dark {
+  --tremor-brand: #3b82f6;
+  --tremor-brand-emphasis: #60a5fa;
+  --tremor-brand-inverted: #ffffff;
+  --tremor-background: #0B1120;
+  --tremor-background-muted: #131a2b;
+  --tremor-background-subtle: #1a2332;
+  --tremor-border: #1f2937;
+  --tremor-ring: #1f2937;
+  --tremor-content: #d1d5db;
+  --tremor-content-emphasis: #f9fafb;
+  --tremor-content-subtle: #9ca3af;
+  --tremor-content-inverted: #000000;
 }
 
 body {
   background: #0f172a; /* Slate 900 - Dark mode default for FinOps */
   color: white;
+}
+
+/* Force dark mode for all elements */
+* {
+  color-scheme: dark;
+}
+
+/* Drawer animation */
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-slideIn {
+  animation: slideIn 0.3s ease-out;
 }

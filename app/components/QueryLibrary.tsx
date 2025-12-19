@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Card, Title, Text, Badge, TextInput } from '@tremor/react';
-import { MagnifyingGlassIcon, PlayIcon } from '@heroicons/react/24/outline';
+import { MagnifyingGlassIcon, PlayIcon, LockClosedIcon } from '@heroicons/react/24/outline';
 import { QUERY_LIBRARY, QUERY_CATEGORIES, type QueryTemplate, type QueryCategory } from '../engine/queries';
 
 interface QueryLibraryProps {
@@ -78,7 +78,7 @@ export default function QueryLibrary({ onSelectQuery, isRunning }: QueryLibraryP
                 key={query.id}
                 className="cursor-pointer hover:bg-gray-800 transition-colors"
                 decoration="left"
-                decorationColor="blue"
+                decorationColor={query.isPro ? "amber" : "blue"}
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
@@ -87,13 +87,25 @@ export default function QueryLibrary({ onSelectQuery, isRunning }: QueryLibraryP
                       <Badge color="gray" size="xs">
                         v{query.focusVersion}
                       </Badge>
+                      {query.isPro && (
+                        <Badge color="amber" size="xs" icon={LockClosedIcon}>
+                          Pro
+                        </Badge>
+                      )}
                     </div>
                     <Text className="text-gray-400 text-sm mb-2">
                       {query.description}
                     </Text>
-                    <Badge color="indigo" size="sm">
-                      {query.category}
-                    </Badge>
+                    <div className="flex items-center gap-2">
+                      <Badge color="indigo" size="sm">
+                        {query.category}
+                      </Badge>
+                      {query.isPro && (
+                        <Text className="text-xs text-amber-400">
+                          Requires multi-month data
+                        </Text>
+                      )}
+                    </div>
                   </div>
                   <button
                     onClick={() => onSelectQuery(query)}

@@ -9,6 +9,7 @@ export interface QueryTemplate {
   sql: string;
   focusVersion: string;
   usedInDemo: boolean; // Track which queries we've used
+  isPro?: boolean; // Requires Pro features (multi-month data, advanced analytics)
 }
 
 export const QUERY_CATEGORIES = [
@@ -31,6 +32,7 @@ export const QUERY_LIBRARY: QueryTemplate[] = [
     category: 'Reporting & Analytics',
     focusVersion: '1.0',
     usedInDemo: false,
+    isPro: false,
     sql: `SELECT 
   CAST(BillingPeriodStart AS DATE) as Day,
   BillingCurrency,
@@ -40,16 +42,16 @@ export const QUERY_LIBRARY: QueryTemplate[] = [
 FROM focus_data
 WHERE ChargeCategory = 'Usage'
 GROUP BY CAST(BillingPeriodStart AS DATE), BillingCurrency
-ORDER BY Day DESC
-LIMIT 90`,
+ORDER BY Day DESC`,
   },
   {
     id: 'costs-by-service',
     name: 'Cost by Service',
-    description: 'Breakdown spending by Azure service',
+    description: 'Breakdown spending by cloud service',
     category: 'Reporting & Analytics',
     focusVersion: '1.0',
     usedInDemo: false,
+    isPro: false,
     sql: `SELECT 
   ServiceName,
   ServiceCategory,
@@ -70,6 +72,7 @@ LIMIT 25`,
     category: 'Reporting & Analytics',
     focusVersion: '1.0',
     usedInDemo: false,
+    isPro: false,
     sql: `SELECT 
   RegionName,
   RegionId,
@@ -90,6 +93,7 @@ ORDER BY TotalBilledCost DESC`,
     category: 'Reporting & Analytics',
     focusVersion: '1.0',
     usedInDemo: false,
+    isPro: false,
     sql: `SELECT 
   ResourceId,
   ResourceName,
@@ -112,6 +116,7 @@ LIMIT 50`,
     category: 'Reporting & Analytics',
     focusVersion: '1.1',
     usedInDemo: false,
+    isPro: false,
     sql: `SELECT 
   ServiceCategory,
   ServiceSubcategory,
@@ -128,11 +133,12 @@ ORDER BY TotalBilledCost DESC`,
   // ANOMALY MANAGEMENT
   {
     id: 'daily-spending-by-subaccount',
-    name: 'Daily Spending by Subaccount',
-    description: 'Identify anomalous spending patterns per subaccount',
+    name: 'Daily Spending by Subaccount (Pro)',
+    description: 'Identify anomalous spending patterns per subaccount - requires historical data',
     category: 'Anomaly Management',
     focusVersion: '1.0',
     usedInDemo: true,
+    isPro: true,
     sql: `SELECT 
   CAST(BillingPeriodStart AS DATE) as Day,
   SubAccountId,
@@ -156,6 +162,7 @@ LIMIT 100`,
     category: 'Anomaly Management',
     focusVersion: '1.0',
     usedInDemo: false,
+    isPro: false,
     sql: `SELECT 
   ServiceName,
   RegionName,
@@ -179,6 +186,7 @@ LIMIT 100`,
     category: 'Rate Optimization',
     focusVersion: '1.0',
     usedInDemo: false,
+    isPro: false,
     sql: `SELECT 
   ServiceName,
   CASE 
@@ -201,6 +209,7 @@ ORDER BY TotalCost DESC`,
     category: 'Rate Optimization',
     focusVersion: '1.0',
     usedInDemo: false,
+    isPro: false,
     sql: `SELECT 
   CommitmentDiscountId,
   CommitmentDiscountType,
@@ -223,6 +232,7 @@ ORDER BY TotalCost DESC`,
     category: 'Allocation',
     focusVersion: '1.0',
     usedInDemo: false,
+    isPro: false,
     sql: `SELECT 
   Tags,
   ServiceName,
@@ -242,6 +252,7 @@ LIMIT 50`,
     category: 'Allocation',
     focusVersion: '1.0',
     usedInDemo: false,
+    isPro: false,
     sql: `SELECT 
   SubAccountId,
   SubAccountName,
@@ -259,11 +270,12 @@ ORDER BY TotalBilledCost DESC`,
   // BUDGETING
   {
     id: 'monthly-spending',
-    name: 'Monthly Spending Summary',
-    description: 'Aggregate costs by billing month',
+    name: 'Monthly Spending Summary (Pro)',
+    description: 'Aggregate costs by billing month - requires multi-month data',
     category: 'Budgeting',
     focusVersion: '1.0',
     usedInDemo: false,
+    isPro: true,
     sql: `SELECT 
   DATE_TRUNC('month', BillingPeriodStart) as Month,
   BillingCurrency,
@@ -278,11 +290,12 @@ ORDER BY Month DESC`,
   },
   {
     id: 'service-month-over-month',
-    name: 'Service Cost Month-over-Month',
-    description: 'Compare service costs across months',
+    name: 'Service Cost Month-over-Month (Pro)',
+    description: 'Compare service costs across months - requires multi-month data',
     category: 'Budgeting',
     focusVersion: '1.0',
     usedInDemo: false,
+    isPro: true,
     sql: `SELECT 
   DATE_TRUNC('month', BillingPeriodStart) as Month,
   ServiceName,
@@ -298,11 +311,12 @@ LIMIT 100`,
   // FORECASTING
   {
     id: 'historical-trends',
-    name: 'Historical Usage Trends',
-    description: 'Daily cost trends for forecasting',
+    name: 'Historical Usage Trends (Pro)',
+    description: 'Daily cost trends for forecasting - requires historical data',
     category: 'Forecasting',
     focusVersion: '1.0',
     usedInDemo: false,
+    isPro: true,
     sql: `SELECT 
   CAST(BillingPeriodStart AS DATE) as Day,
   ServiceName,

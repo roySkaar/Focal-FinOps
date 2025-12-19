@@ -8,18 +8,20 @@ import TablePreview from './components/TablePreview';
 import QueryLibrary from './components/QueryLibrary';
 import QueryResults from './components/QueryResults';
 import Sidebar from './components/Sidebar';
+import Dashboard from './components/Dashboard';
+import DetailsView from './components/DetailsView';
 import { useDuckDB } from './engine/hooks/useDuckDB';
 import { useQueryRunner } from './engine/hooks/useQueryRunner';
 import type { QueryTemplate } from './engine/queries';
 
-type View = 'upload' | 'queries' | 'results';
+type View = 'dashboard' | 'details' | 'queries' | 'results';
 
 export default function Home() {
   const [engineStatus, setEngineStatus] = useState("Initializing Engine...");
   const { loadFile, isLoading, error, tableInfo } = useDuckDB();
   const { runQuery, isRunning, error: queryError, result, clearResults } = useQueryRunner();
   const [selectedQuery, setSelectedQuery] = useState<QueryTemplate | null>(null);
-  const [currentView, setCurrentView] = useState<View>('upload');
+  const [currentView, setCurrentView] = useState<View>('dashboard');
 
   useEffect(() => {
     const boot = async () => {
@@ -37,12 +39,8 @@ export default function Home() {
     boot();
   }, []);
 
-  // Auto-navigate to queries after file load
-  useEffect(() => {
-    if (tableInfo && currentView === 'upload') {
-      setCurrentView('queries');
-    }
-  }, [tableInfo, currentView]);
+  // Keep on dashboard after file load to show the data
+  // User can manually navigate to queries if needed
 
   // Auto-navigate to results after query execution
   useEffect(() => {
@@ -74,32 +72,28 @@ export default function Home() {
         onNavigate={handleNavigate}
         currentView={currentView}
         hasResults={!!result}
+        onFileSelect={loadFile}
+        isLoading={isLoading}
       />
 
       {/* Main Content */}
       <main className="flex-1 overflow-auto">
         <div className="max-w-6xl mx-auto p-12 space-y-8">
-          {/* Upload View */}
-          {currentView === 'upload' && (
-            <div className="h-full flex items-center justify-center">
-              <div className="w-full max-w-4xl space-y-6">
-                {/* Engine Status */}
-                <div className="text-center">
-                  <Text className="text-gray-500 text-sm mb-1">System Status</Text>
-                  <Text className="text-white text-2xl font-semibold">
-                    {engineStatus}
-                  </Text>
-                </div>
-
-                {/* File Upload */}
-                <FileUpload onFileSelect={loadFile} isLoading={isLoading} />
-                {error && (
-                  <Card className="bg-red-500/10 border border-red-500">
-                    <Text className="text-red-400">Error: {error}</Text>
-                  </Card>
-                )}
-              </div>
+          {/* Dashboard View */}
+          {currentView === 'dashboard' && (
+            <div>
+              {error && (
+                <Card className="bg-red-500/10 border border-red-500 mb-6">
+                  <Text className="text-red-400">Error: {error}</Text>
+                </Card>
+              )}
+              <Dashboard tableInfo={tableInfo} isLoading={isLoading} />
             </div>
+          )}
+
+          {/* Details View */}
+          {currentView === 'details' && (
+            <DetailsView tableInfo={tableInfo} />
           )}
 
           {/* Queries View */}

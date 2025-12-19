@@ -1,39 +1,90 @@
 'use client';
 
+import { useCallback } from 'react';
 import { Card, Title, Text, Badge } from '@tremor/react';
 import { 
   ChartBarIcon, 
   DocumentChartBarIcon,
   ClockIcon,
   Cog6ToothIcon,
-  ArrowUpTrayIcon 
+  ArrowUpTrayIcon,
+  DocumentTextIcon 
 } from '@heroicons/react/24/outline';
 
 interface SidebarProps {
-  tableInfo: { rowCount: number; columnCount: number } | null;
-  onNavigate: (view: 'upload' | 'queries' | 'results') => void;
-  currentView: 'upload' | 'queries' | 'results';
+  tableInfo: { 
+    rowCount: number; 
+    columnCount: number;
+    columns?: { name: string; type: string }[];
+    preview?: any[];
+  } | null;
+  onNavigate: (view: 'dashboard' | 'details' | 'queries' | 'results') => void;
+  currentView: 'dashboard' | 'details' | 'queries' | 'results';
   hasResults: boolean;
+  onFileSelect: (file: File) => void;
+  isLoading?: boolean;
 }
 
-export default function Sidebar({ tableInfo, onNavigate, currentView, hasResults }: SidebarProps) {
+export default function Sidebar({ tableInfo, onNavigate, currentView, hasResults, onFileSelect, isLoading }: SidebarProps) {
+  const handleDrop = useCallback(
+    (e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const files = e.dataTransfer.files;
+      if (files && files[0]) {
+        const file = files[0];
+        const validExtensions = ['.csv', '.parquet', '.pq'];
+        const isValid = validExtensions.some(ext => file.name.toLowerCase().endsWith(ext));
+        
+        if (isValid) {
+          onFileSelect(file);
+        } else {
+          alert('Please upload a CSV or Parquet file');
+        }
+      }
+    },
+    [onFileSelect]
+  );
+
+  const handleDragOver = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+  }, []);
+
+  const handleFileInput = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const files = e.target.files;
+      if (files && files[0]) {
+        onFileSelect(files[0]);
+      }
+    },
+    [onFileSelect]
+  );
+
   const navItems = [
     {
-      id: 'upload' as const,
-      label: 'Upload Data',
-      icon: ArrowUpTrayIcon,
+      id: 'dashboard' as const,
+      label: 'Dashboard',
+      icon: ChartBarIcon,
       disabled: false,
     },
     {
+      id: 'details' as const,
+      label: 'Details',
+      icon: DocumentTextIcon,
+      disabled: !tableInfo,
+    },
+    {
       id: 'queries' as const,
-      label: 'Query Library',
+      label: 'Queries',
       icon: DocumentChartBarIcon,
       disabled: !tableInfo,
     },
     {
       id: 'results' as const,
       label: 'Results',
-      icon: ChartBarIcon,
+      icon: ArrowUpTrayIcon,
       disabled: !hasResults,
     },
   ];
@@ -75,24 +126,54 @@ export default function Sidebar({ tableInfo, onNavigate, currentView, hasResults
       </nav>
 
       {/* Footer */}
-      <div className="mt-auto w-full px-3 space-y-4">
+      <div className="mt-auto w-full px-3 space-y-3">
+        {/* Mini File Upload */}
+        <div
+          onDrop={handleDrop}
+          onDragOver={handleDragOver}
+          className={`border-2 border-dashed rounded-lg p-3 text-center transition-colors ${
+            isLoading
+              ? 'border-blue-500 bg-blue-500/10'
+              : 'border-gray-700 hover:border-blue-500 hover:bg-blue-500/5 cursor-pointer'
+          }`}
+        >
+          {isLoading ? (
+            <div className="animate-pulse">
+              <ArrowUpTrayIcon className="w-6 h-6 mx-auto text-blue-400" />
+              <Text className="text-[10px] text-blue-400 mt-1">Loading...</Text>
+            </div>
+          ) : (
+            <label className="cursor-pointer block">
+              <input
+                type="file"
+                accept=".csv,.parquet,.pq"
+                onChange={handleFileInput}
+                className="hidden"
+                disabled={isLoading}
+              />
+              <ArrowUpTrayIcon className="w-6 h-6 mx-auto text-gray-400" />
+              <Text className="text-[10px] text-gray-400 mt-1">Drop File</Text>
+            </label>
+          )}
+        </div>
+
         {/* Data Status */}
         {tableInfo && (
-          <div className="bg-gray-900/50 rounded-lg p-3 text-center">
-            <Text className="text-xs text-gray-500 mb-2">Dataset</Text>
-            <Text className="text-white text-sm font-semibold">
+          <div className="bg-gray-900/50 rounded-lg p-2 text-center">
+            <Text className="text-[10px] text-gray-500">Dataset</Text>
+            <Text className="text-white text-xs font-semibold">
               {tableInfo.rowCount.toLocaleString()}
             </Text>
-            <Text className="text-gray-500 text-xs">rows</Text>
+            <Text className="text-gray-500 text-[10px]">rows</Text>
           </div>
         )}
         
-        <div className="text-center">
-          <div className="w-10 h-10 rounded-full border-2 border-gray-700 flex items-center justify-center mb-2 mx-auto">
-            <span className="text-white font-bold text-sm">N</span>
+        <div className="text-center pb-2">
+          <div className="w-8 h-8 rounded-full border-2 border-gray-700 flex items-center justify-center mx-auto">
+            <span className="text-white font-bold text-xs">F</span>
           </div>
-          <Text className="text-xs text-gray-500 whitespace-nowrap">
-            Local-First<br/>Analytics
+          <Text className="text-[10px] text-gray-500 mt-1">
+            Focal
           </Text>
         </div>
       </div>
